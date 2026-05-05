@@ -21,6 +21,7 @@ from sklearn.metrics import (accuracy_score, precision_score, recall_score,
                              f1_score, roc_auc_score, confusion_matrix, 
                              classification_report, roc_curve)
 from imblearn.over_sampling import SMOTE
+from ucimlrepo import fetch_ucirepo
 import shap
 
 RANDOM_STATE = 42
@@ -32,40 +33,16 @@ print("SUPPORT2 - FAST ML PIPELINE")
 print("="*80)
 
 # ===== LOAD DATASET =====
-print("\n[STEP 1] Generating SUPPORT2-like Dataset...")
-np.random.seed(RANDOM_STATE)
-n_samples = 9105
+print("\n[STEP 1] Loading SUPPORT2 Dataset from UCI ML Repository...")
 
-# Generate realistic synthetic data
-data = {}
-data['age'] = np.random.normal(65, 15, n_samples)
-data['num.co'] = np.random.poisson(2.5, n_samples).astype(float)
-data['scoma'] = np.random.normal(10, 20, n_samples)
-data['charges'] = np.random.exponential(20000, n_samples)
-data['totcst'] = np.random.exponential(50000, n_samples)
-data['meanbp'] = np.random.normal(80, 20, n_samples)
-data['wblc'] = np.random.normal(10, 5, n_samples)
-data['hrt'] = np.random.normal(85, 15, n_samples)
-data['resp'] = np.random.normal(20, 5, n_samples)
-data['temp'] = np.random.normal(37, 1, n_samples)
-data['crea'] = np.random.exponential(1, n_samples)
-data['sod'] = np.random.normal(138, 5, n_samples)
-data['glucose'] = np.random.normal(150, 50, n_samples)
-data['sps'] = np.random.normal(30, 10, n_samples)
-data['aps'] = np.random.normal(50, 20, n_samples)
+support2 = fetch_ucirepo(id=880)
+X = support2.data.features
+y = support2.data.targets
 
-# Categorical
-data['sex'] = np.random.choice([1, 2], n_samples, p=[0.4, 0.6]).astype(float)
-data['dzgroup'] = np.random.choice(['ARF', 'CHF', 'Cirrhosis', 'Coma', 'Lung', 'MOSF'], n_samples)
-data['race'] = np.random.choice(['white', 'black', 'hispanic', 'other'], n_samples)
-data['ca'] = np.random.choice(['Absent', 'Metastatic', 'None'], n_samples)
+if isinstance(y, pd.DataFrame):
+    y = y.iloc[:, 0]
 
-# Target with correlation
-base_prob = np.clip((data['age'] / 100) * 0.5 + (data['aps'] / 100) * 0.3 + np.random.normal(0, 0.1, n_samples), 0, 1)
-y = pd.Series(np.random.binomial(1, base_prob, n_samples), name='death')
-
-df = pd.DataFrame(data)
-X = df.copy()
+df = pd.concat([X, y.rename('death')], axis=1)
 
 print(f"✓ Dataset shape: {X.shape}")
 print(f"✓ Target distribution: {y.value_counts().to_dict()}")
@@ -96,7 +73,7 @@ axes[1].set_title('Age Distribution')
 axes[1].grid(alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/home/claude/01_eda.png', dpi=300, bbox_inches='tight')
+plt.savefig('01_eda.png', dpi=300, bbox_inches='tight')
 print("  ✓ Saved: 01_eda.png")
 plt.close()
 
@@ -184,7 +161,7 @@ print("="*100)
 print(metrics_df.to_string(index=False))
 print("="*100)
 
-metrics_df.to_csv('/home/claude/03_metrics.csv', index=False)
+metrics_df.to_csv('03_metrics.csv', index=False)
 print("\n✓ Saved: 03_metrics.csv")
 
 # ===== CONFUSION MATRICES =====
@@ -203,7 +180,7 @@ for idx, (name, model) in enumerate(trained_models.items()):
     axes[idx].set_xlabel('Predicted Label')
 
 plt.tight_layout()
-plt.savefig('/home/claude/04_confusion_matrices.png', dpi=300, bbox_inches='tight')
+plt.savefig('04_confusion_matrices.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: 04_confusion_matrices.png")
 plt.close()
 
@@ -224,7 +201,7 @@ ax.legend(loc='lower right')
 ax.grid(alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/home/claude/05_roc_curves.png', dpi=300, bbox_inches='tight')
+plt.savefig('05_roc_curves.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: 05_roc_curves.png")
 plt.close()
 
@@ -247,7 +224,7 @@ for idx, name in enumerate(['Random Forest', 'XGBoost']):
     ax.grid(axis='x', alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/home/claude/06_feature_importance.png', dpi=300, bbox_inches='tight')
+plt.savefig('06_feature_importance.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: 06_feature_importance.png")
 plt.close()
 
@@ -261,7 +238,7 @@ feat_imp = pd.DataFrame({
 
 print("\nTop 10 Features (XGBoost):")
 print(feat_imp.head(10).to_string(index=False))
-feat_imp.to_csv('/home/claude/07_feature_importance.csv', index=False)
+feat_imp.to_csv('07_feature_importance.csv', index=False)
 print("✓ Saved: 07_feature_importance.csv")
 
 # ===== SHAP =====
@@ -278,7 +255,7 @@ try:
     shap.summary_plot(shap_values, X_sample, feature_names=feature_names[:X_sample.shape[1]], 
                      plot_type="bar", show=False)
     plt.tight_layout()
-    plt.savefig('/home/claude/08_shap_summary.png', dpi=300, bbox_inches='tight')
+    plt.savefig('08_shap_summary.png', dpi=300, bbox_inches='tight')
     print("✓ Saved: 08_shap_summary.png")
     plt.close()
 except Exception as e:
@@ -325,7 +302,7 @@ ax.set_ylim([0, 1])
 ax.grid(axis='y', alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/home/claude/09_performance_comparison.png', dpi=300, bbox_inches='tight')
+plt.savefig('09_performance_comparison.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: 09_performance_comparison.png")
 plt.close()
 

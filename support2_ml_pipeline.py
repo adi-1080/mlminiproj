@@ -56,97 +56,22 @@ print(f"Execution started at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
 print("\n[STEP 1] Loading SUPPORT2 Dataset from UCI ML Repository...")
 print("-" * 80)
 
-try:
-    # Try fetching from UCI repository
-    try:
-        support2 = fetch_ucirepo(id=880)
-        X = support2.data.features
-        y = support2.data.targets
-        
-        if isinstance(y, pd.DataFrame):
-            y = y.iloc[:, 0]
-        
-        df = pd.concat([X, y.rename('death')], axis=1)
-    except Exception as e1:
-        # Alternative: Load from direct URL or synthetic
-        print(f"  ⚠ UCI repo unavailable, generating synthetic SUPPORT2-like dataset...")
-        np.random.seed(RANDOM_STATE)
-        
-        n_samples = 9105
-        columns = ['age', 'sex', 'dzgroup', 'dzclass', 'num.co', 'edu', 'income', 'scoma',
-                  'charges', 'totcst', 'totmcst', 'avtisst', 'race', 'sps', 'aps',
-                  'surv2m', 'surv6m', 'hday', 'diabetes', 'dementia', 'ca', 'prg2m',
-                  'prg6m', 'dnr', 'dnrday', 'meanbp', 'wblc', 'hrt', 'resp', 'temp',
-                  'pafi', 'alb', 'bili', 'crea', 'sod', 'ph', 'glucose', 'bun', 'urine',
-                  'adlp', 'adls', 'adlsc']
-        
-        data = {}
-        
-        # Numerical features
-        data['age'] = np.random.normal(65, 15, n_samples)
-        data['num.co'] = np.random.poisson(2.5, n_samples).astype(float)
-        data['scoma'] = np.random.normal(10, 20, n_samples)
-        data['charges'] = np.random.exponential(20000, n_samples)
-        data['totcst'] = np.random.exponential(50000, n_samples)
-        data['totmcst'] = np.random.exponential(10000, n_samples)
-        data['avtisst'] = np.random.normal(10, 5, n_samples)
-        data['sps'] = np.random.normal(30, 10, n_samples)
-        data['aps'] = np.random.normal(50, 20, n_samples)
-        data['hday'] = np.random.exponential(5, n_samples)
-        data['meanbp'] = np.random.normal(80, 20, n_samples)
-        data['wblc'] = np.random.normal(10, 5, n_samples)
-        data['hrt'] = np.random.normal(85, 15, n_samples)
-        data['resp'] = np.random.normal(20, 5, n_samples)
-        data['temp'] = np.random.normal(37, 1, n_samples)
-        data['pafi'] = np.random.normal(300, 100, n_samples)
-        data['alb'] = np.random.normal(3.5, 0.8, n_samples)
-        data['bili'] = np.random.exponential(1, n_samples)
-        data['crea'] = np.random.exponential(1, n_samples)
-        data['sod'] = np.random.normal(138, 5, n_samples)
-        data['ph'] = np.random.normal(7.4, 0.1, n_samples)
-        data['glucose'] = np.random.normal(150, 50, n_samples)
-        data['bun'] = np.random.exponential(20, n_samples)
-        data['urine'] = np.random.exponential(50, n_samples)
-        data['surv2m'] = np.random.binomial(1, 0.8, n_samples).astype(float)
-        data['surv6m'] = np.random.binomial(1, 0.6, n_samples).astype(float)
-        data['prg2m'] = np.random.binomial(1, 0.7, n_samples).astype(float)
-        data['prg6m'] = np.random.binomial(1, 0.5, n_samples).astype(float)
-        data['dnrday'] = np.random.exponential(2, n_samples)
-        data['adlp'] = np.random.normal(5, 1.5, n_samples)
-        data['adls'] = np.random.normal(5, 1.5, n_samples)
-        data['adlsc'] = np.random.normal(5, 1.5, n_samples)
-        
-        # Categorical features
-        data['sex'] = np.random.choice([1.0, 2.0], n_samples, p=[0.4, 0.6])
-        data['dzgroup'] = np.random.choice(['ARF', 'CHF', 'Cirrhosis', 'Coma', 'Lung Disease', 'MOSF w/Malig'], n_samples)
-        data['dzclass'] = np.random.choice(['ARF', 'CHF', 'Cirrhosis', 'Coma', 'MOSF', 'MOSF w/Malig', 'Other'], n_samples)
-        data['edu'] = np.random.choice([1.0, 2.0, 3.0, np.nan], n_samples, p=[0.3, 0.35, 0.3, 0.05])
-        data['income'] = np.random.choice(['$0k-$11k', '$11k-$25k', '$25k-$55k', '>$55k', np.nan], n_samples, p=[0.2, 0.25, 0.3, 0.2, 0.05])
-        data['race'] = np.random.choice(['white', 'black', 'hispanic', 'asian', 'other', np.nan], n_samples)
-        data['diabetes'] = np.random.choice([0, 1, np.nan], n_samples, p=[0.7, 0.2, 0.1])
-        data['dementia'] = np.random.choice([0, 1, np.nan], n_samples, p=[0.8, 0.1, 0.1])
-        data['ca'] = np.random.choice(['Absent', 'Metastatic', 'None', np.nan], n_samples, p=[0.1, 0.05, 0.8, 0.05])
-        data['dnr'] = np.random.choice(['No', 'Yes', np.nan], n_samples, p=[0.7, 0.2, 0.1])
-        
-        # Target variable (death) with correlation to features
-        base_prob = (data['age'] / 100) * 0.5 + np.random.normal(0, 0.1, n_samples)
-        base_prob = np.clip(base_prob, 0, 1)
-        y = pd.Series(np.random.binomial(1, base_prob, n_samples), name='death')
-        data['death'] = y
-        
-        df = pd.DataFrame(data)
-        X = df.drop('death', axis=1)
-    
-    print(f"✓ Dataset loaded successfully")
-    print(f"  - Shape: {df.shape}")
-    print(f"  - Features: {X.shape[1]}")
-    print(f"  - Target: 'death'")
-    print(f"  - Target distribution: {y.value_counts().to_dict()}")
-    print(f"  - Class balance: {y.value_counts(normalize=True).to_dict()}")
-    
-except Exception as e:
-    print(f"✗ Critical error: {e}")
-    exit(1)
+# Fetch from UCI repository
+support2 = fetch_ucirepo(id=880)
+X = support2.data.features
+y = support2.data.targets
+
+if isinstance(y, pd.DataFrame):
+    y = y.iloc[:, 0]
+
+df = pd.concat([X, y.rename('death')], axis=1)
+
+print(f"✓ Dataset loaded successfully")
+print(f"  - Shape: {df.shape}")
+print(f"  - Features: {X.shape[1]}")
+print(f"  - Target: 'death'")
+print(f"  - Target distribution: {y.value_counts().to_dict()}")
+print(f"  - Class balance: {y.value_counts(normalize=True).to_dict()}")
 
 # =====================================================================
 # STEP 2: EXPLORATORY DATA ANALYSIS (EDA)

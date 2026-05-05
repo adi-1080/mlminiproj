@@ -8,7 +8,7 @@ This repository contains a **complete, production-quality machine learning pipel
 - ✅ **Proper Data Handling:** Leakage prevention, stratified splitting
 - ✅ **Advanced Preprocessing:** ColumnTransformer with proper pipelines
 - ✅ **Class Imbalance:** SMOTE for balanced training
-- ✅ **Multiple Models:** Logistic Regression, SVM, Random Forest, XGBoost
+- ✅ **Multiple Models:** Logistic Regression, SVM, Random Forest, XGBoost, Gradient Boosting
 - ✅ **Hyperparameter Tuning:** GridSearchCV with cross-validation
 - ✅ **Comprehensive Evaluation:** 5+ metrics, confusion matrices, ROC curves
 - ✅ **Explainability:** Feature importance + SHAP explanations
@@ -18,23 +18,24 @@ This repository contains a **complete, production-quality machine learning pipel
 
 ## 🎯 Results Summary
 
-### Best Model: **Logistic Regression**
+### Best Model: **XGBoost**
 | Metric | Score |
 |--------|-------|
-| ROC-AUC | **0.6240** |
-| Accuracy | 59.14% |
-| Precision | 56.38% |
-| Recall | 58.74% |
-| F1-Score | 0.5753 |
+| ROC-AUC | **0.8550** |
+| Accuracy | 78.86% |
+| Precision | 84.45% |
+| Recall | 84.52% |
+| F1-Score | 0.8448 |
 
 ### Model Comparison
 ```
 Rank  Model                  ROC-AUC  Accuracy  F1-Score
 ────────────────────────────────────────────────────────
- 🥇   Logistic Regression   0.6240   59.14%    0.5753
- 🥈   SVM (RBF)             0.6120   59.25%    0.5721
- 🥉   Random Forest          0.6108   57.88%    0.5274
- 4th   XGBoost              0.5803   56.34%    0.5348
+ 🥇   XGBoost               0.8550   78.86%    0.8448
+ 🥈   Gradient Boosting     0.8526   79.08%    0.8467
+ 🥉   Random Forest         0.8511   78.25%    0.8365
+ 4th  Logistic Regression   0.8398   75.51%    0.8035
+ 5th  SVM                   0.7959   74.96%    0.8151
 ```
 
 ---
@@ -44,23 +45,23 @@ Rank  Model                  ROC-AUC  Accuracy  F1-Score
 | Property | Value |
 |----------|-------|
 | **Total Samples** | 9,105 |
-| **Features** | 42 (38 after removing leakage) |
+| **Features** | 42 (38 after removing leakage, 53 after encoding) |
 | **Target** | `death` (0=survived, 1=died) |
-| **Data Types** | Numerical (16) + Categorical (3) |
-| **Class Distribution** | ~53% survived, ~47% died |
+| **Data Types** | Numerical (31) + Categorical (7 → 22 after encoding) |
+| **Class Distribution** | ~32% survived (2,904), ~68% died (6,201) |
 | **Train/Test Split** | 80/20 with stratification |
 
-### Top 10 Important Features
-1. Metastatic Cancer (5.92%) - Strong predictor
-2. Race: Hispanic (5.11%) - Demographic factor
-3. CHF Heart Failure (5.10%) - Disease severity
-4. Coma Status (4.94%) - Critical condition
-5. No Cancer (4.85%) - Protective factor
-6. Lung Disease (4.79%) - Primary diagnosis
-7. MOSF Multi-Organ (4.71%) - System failure
-8. Race: White (4.55%) - Demographic factor
-9. Race: Other (4.37%) - Demographic factor
-10. Age (4.08%) - Older age → higher risk
+### Top 10 Important Features (XGBoost)
+1. DNR: No DNR (32.64%) - Strong protective factor
+2. Cancer: No (7.91%) - Protective factor
+3. Sex: Male (4.05%) - Demographic factor
+4. Income: Under $11k (3.85%) - Socioeconomic indicator
+5. Disease Group: CHF (3.34%) - Heart failure severity
+6. Number of Comorbidities (2.69%) - Health complexity
+7. ADL (Surrogate) (2.57%) - Functional status
+8. Cancer: Yes (2.19%) - Risk factor
+9. ADL Combined (2.05%) - Activity of daily living
+10. Disease Class: COPD/CHF/Cirrhosis (1.76%) - Disease category
 
 ---
 
@@ -102,20 +103,22 @@ print(metrics.sort_values('ROC-AUC', ascending=False))
 ├── QUICK_REFERENCE.md                 # Quick lookup
 │
 ├── Code
-│   ├── support2_ml_pipeline.py         # Full pipeline
-│   └── support2_pipeline_fast.py       # Optimized version
+│   ├── support2_ml_pipeline.py         # Full pipeline (5 models)
+│   └── support2_pipeline_fast.py       # Optimized version (4 models)
 │
 ├── Results
-│   ├── 03_metrics.csv                 # Performance metrics
+│   ├── 03_model_comparison_metrics.csv  # Performance metrics
 │   └── 07_feature_importance.csv      # Feature scores
 │
 └── Visualizations
-    ├── 01_eda.png                     # Data exploration
+    ├── 01_eda_missing_values.png      # EDA: Missing values & target distribution
+    ├── 02_eda_numerical_distributions.png  # Numerical feature distributions
     ├── 04_confusion_matrices.png      # Model diagnostics
     ├── 05_roc_curves.png              # ROC analysis
-    ├── 06_feature_importance.png      # Feature impact
-    ├── 08_shap_summary.png            # Explainability
-    └── 09_performance_comparison.png  # Performance dashboard
+    ├── 06_feature_importance.png      # Top 15 features (XGBoost, Random Forest)
+    ├── 08_shap_summary.png            # SHAP global explainability
+    ├── 09_shap_waterfall_sample.png   # SHAP local explanation
+    └── 10_model_performance_comparison.png  # Performance dashboard
 ```
 
 ---
@@ -127,9 +130,9 @@ print(metrics.sort_values('ROC-AUC', ascending=False))
 Raw Data
   ├─ Drop leakage columns (surv2m, surv6m, prg2m, prg6m)
   ├─ Separate numerical and categorical features
-  ├─ Numerical: Median imputation → StandardScaler
-  ├─ Categorical: Mode imputation → OneHotEncoder
-  └─ Output: 26 features ready for modeling
+  ├─ Numerical (31): Median imputation → StandardScaler
+  ├─ Categorical (7→22): Mode imputation → OneHotEncoder (drop='first')
+  └─ Output: 53 features ready for modeling
 ```
 
 ### Model Training Flow
@@ -156,11 +159,12 @@ Test Set (untouched)
 
 ## 🎓 Key Innovations
 
-### Why Logistic Regression Won?
-- **Interpretability:** Clear feature coefficients
-- **Generalization:** Better on unseen test data
-- **Simplicity:** Fewer hyperparameters
-- **Stability:** Consistent across CV folds
+### Why XGBoost Won?
+- **Powerful Ensemble:** Gradient boosting with optimal hyperparameters
+- **Feature Interactions:** Captures complex non-linear relationships
+- **Regularization:** Built-in L1/L2 prevents overfitting
+- **High Performance:** Best ROC-AUC (0.8550) with balanced precision/recall
+- **Robust to Missing Data:** Native handling of missing values
 
 ### SMOTE for Class Imbalance
 - Creates synthetic minority class samples
@@ -188,23 +192,25 @@ Test Set (untouched)
 | **ROC-AUC** | Area under curve | Best for imbalance |
 
 ### ROC Curve Insights
-- Logistic Regression achieves ROC-AUC of 0.6240
-- Better than random (0.5) but moderate discrimination
-- Suggests need for additional features
-- Threshold optimization needed for clinical use
+- XGBoost achieves ROC-AUC of 0.8550
+- Strong discrimination (>0.8 is considered excellent)
+- All tree-based models perform well (RF: 0.8511, GB: 0.8526)
+- Gradient boosting methods outperform linear models
+- SVM shows lower performance (0.7959) on this dataset
 
 ### Feature Importance
-- Cancer-related features dominate (5.9% and 4.8%)
-- Disease group (CHF, Coma, MOSF) are strong predictors
-- Demographics (race) show disparities
-- Age has moderate impact (4.1%)
+- **DNR status** is overwhelmingly important (32.6%) - patients without DNR orders have better survival
+- **Cancer status** critical: No cancer (7.9% protective) vs Yes cancer (2.2% risk)
+- **Functional status** (ADL scores) indicates patient mobility/self-care ability
+- **Disease groups** (CHF, COPD, Lung Cancer, Coma) confirm clinical severity impact
+- **Socioeconomic factors** (income, sex, race) show demographic disparities in outcomes
 
 ---
 
 ## 💡 Production Recommendations
 
 ### Short-term Implementation
-1. **Deploy Logistic Regression** - Best ROC-AUC, interpretable
+1. **Deploy XGBoost** - Best ROC-AUC (0.8550), excellent precision/recall balance
 2. **Use Probability Scores** - Not hard 0/1 predictions
 3. **Set Thresholds** - Different for sensitivity/specificity trade-off
 4. **Monitor Performance** - Track drift over time
@@ -281,12 +287,14 @@ num_transformer = Pipeline([
 
 ## 📊 Generated Visualizations
 
-1. **01_eda.png** - Target distribution and age histogram
-2. **04_confusion_matrices.png** - Model confusion matrices (4 models)
-3. **05_roc_curves.png** - ROC curves with AUC scores
-4. **06_feature_importance.png** - Top features from tree models
-5. **08_shap_summary.png** - SHAP global explanations
-6. **09_performance_comparison.png** - 4-panel performance dashboard
+1. **01_eda_missing_values.png** - EDA: Missing values and target distribution
+2. **02_eda_numerical_distributions.png** - Distribution of numerical features
+3. **04_confusion_matrices.png** - Confusion matrices for all models
+4. **05_roc_curves.png** - ROC curves with AUC scores
+5. **06_feature_importance.png** - Top 15 features (Random Forest, XGBoost)
+6. **08_shap_summary.png** - SHAP global feature importance
+7. **09_shap_waterfall_sample.png** - SHAP explanation for sample instance
+8. **10_model_performance_comparison.png** - Comprehensive performance dashboard
 
 ---
 
@@ -325,19 +333,21 @@ np.random.seed(42)
 ## ✨ Conclusion
 
 This pipeline demonstrates **production-ready machine learning** with:
-- ✅ Proper handling of data leakage
-- ✅ Comprehensive preprocessing
-- ✅ Multiple model comparison
-- ✅ Rigorous evaluation
-- ✅ Explainability analysis
+- ✅ Proper handling of data leakage (4 columns removed)
+- ✅ Comprehensive preprocessing (31 numerical + 22 categorical features)
+- ✅ Multiple model comparison (5 models trained)
+- ✅ Rigorous evaluation (5 metrics + cross-validation)
+- ✅ Explainability analysis (Feature importance + SHAP)
 - ✅ Clean, documented code
 
-**Best Model: Logistic Regression (ROC-AUC: 0.6240)**
-
-Ready for clinical validation and deployment planning.
+**Best Model: XGBoost (ROC-AUC: 0.8550)**
+- ✓ 78.86% Accuracy | 84.45% Precision | 84.52% Recall
+- ✓ Strong clinical discrimination (>0.8 AUC)
+- ✓ DNR status is strongest predictor (32.6% importance)
+- ✓ Ready for clinical validation and deployment planning
 
 ---
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** ✅ Production Ready  
-**Last Updated:** 2026-05-05
+**Last Updated:** 2026-05-05 (Results from latest run)

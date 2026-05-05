@@ -113,7 +113,7 @@ for i, v in enumerate(target_counts.values):
     axes[1].text(i, v + 100, f'{v}\n({v/len(y)*100:.1f}%)', ha='center', va='bottom', fontweight='bold')
 
 plt.tight_layout()
-plt.savefig('/home/claude/01_eda_missing_values.png', dpi=300, bbox_inches='tight')
+plt.savefig('./01_eda_missing_values.png', dpi=300, bbox_inches='tight')
 print("\n✓ Saved: 01_eda_missing_values.png")
 plt.close()
 
@@ -202,7 +202,7 @@ for idx in range(len(numerical_features[:16]), len(axes)):
     axes[idx].axis('off')
 
 plt.tight_layout()
-plt.savefig('/home/claude/02_eda_numerical_distributions.png', dpi=300, bbox_inches='tight')
+plt.savefig('./02_eda_numerical_distributions.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: 02_eda_numerical_distributions.png")
 plt.close()
 
@@ -368,7 +368,7 @@ print(metrics_df.to_string(index=False))
 print("="*100)
 
 # Save metrics to CSV
-metrics_df.to_csv('/home/claude/03_model_comparison_metrics.csv', index=False)
+metrics_df.to_csv('./03_model_comparison_metrics.csv', index=False)
 print("\n✓ Saved: 03_model_comparison_metrics.csv")
 
 # =====================================================================
@@ -397,7 +397,7 @@ for idx in range(len(trained_models), len(axes)):
     fig.delaxes(axes[idx])
 
 plt.tight_layout()
-plt.savefig('/home/claude/04_confusion_matrices.png', dpi=300, bbox_inches='tight')
+plt.savefig('./04_confusion_matrices.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: 04_confusion_matrices.png")
 plt.close()
 
@@ -432,7 +432,7 @@ ax.legend(loc='lower right', fontsize=10)
 ax.grid(alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/home/claude/05_roc_curves.png', dpi=300, bbox_inches='tight')
+plt.savefig('./05_roc_curves.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: 05_roc_curves.png")
 plt.close()
 
@@ -466,7 +466,7 @@ for idx, (model_name, model) in enumerate(tree_models.items()):
     ax.grid(axis='x', alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/home/claude/06_feature_importance.png', dpi=300, bbox_inches='tight')
+plt.savefig('./06_feature_importance.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: 06_feature_importance.png")
 plt.close()
 
@@ -481,7 +481,7 @@ feature_importance_df = pd.DataFrame({
 print("\nTop 15 Most Important Features (XGBoost):")
 print(feature_importance_df.head(15).to_string(index=False))
 
-feature_importance_df.to_csv('/home/claude/07_feature_importance.csv', index=False)
+feature_importance_df.to_csv('./07_feature_importance.csv', index=False)
 print("\n✓ Saved: 07_feature_importance.csv")
 
 # =====================================================================
@@ -512,7 +512,7 @@ try:
                      plot_type="bar", show=False)
     
     plt.tight_layout()
-    plt.savefig('/home/claude/08_shap_summary.png', dpi=300, bbox_inches='tight')
+    plt.savefig('./08_shap_summary.png', dpi=300, bbox_inches='tight')
     print("✓ Saved: 08_shap_summary.png")
     plt.close()
     
@@ -525,7 +525,7 @@ try:
                        show=False)
     
     plt.tight_layout()
-    plt.savefig('/home/claude/09_shap_waterfall_sample.png', dpi=300, bbox_inches='tight')
+    plt.savefig('./09_shap_waterfall_sample.png', dpi=300, bbox_inches='tight')
     print("✓ Saved: 09_shap_waterfall_sample.png")
     plt.close()
     
@@ -595,7 +595,7 @@ ax.set_ylim([0, 1])
 ax.grid(axis='y', alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('/home/claude/10_model_performance_comparison.png', dpi=300, bbox_inches='tight')
+plt.savefig('./10_model_performance_comparison.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: 10_model_performance_comparison.png")
 plt.close()
 
